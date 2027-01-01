@@ -15,7 +15,7 @@ import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ICONS = os.path.join(ROOT, "icons")
-__version__ = "3.7.0"
+__version__ = "3.7.1"
 
 
 def icon(name):

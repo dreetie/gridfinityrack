@@ -290,7 +290,7 @@ def put(obj, name, value):
 
 
 # ------------------------------------------------------------------ document objects
-SHAPE_VERSION = 5          # raise this when a part gets another shape
+SHAPE_VERSION = 6          # raise this when a part gets another shape
 
 
 class _Proxy:
