@@ -74,7 +74,7 @@ def taken_cells(racks):
 def settings(obj):
     """The dict S of shapes.py. A loose part has its own cells; its clicks are those of its rack if it has one."""
     fits = rack_of(obj) or obj
-    S = {"cells_x": obj.CellsWide, "cells_y": obj.CellsDeep, "stop_type": fits.StopType}
+    S = {"cells_x": obj.CellsWide, "cells_y": obj.CellsDeep}
     for prop, name, _, _, lo, hi, _, _ in shapes.FITS:
         S[name] = round(min(hi, max(lo, float(getattr(fits, prop)))), 4)
     return S
@@ -233,7 +233,7 @@ def drop_links(level):
 # the parts of a level that can be left out; the grid plate is a choice instead of the slats and stops
 PIECES = ["EndPieces", "SideBeams", "Slats", "Stops", "Handles", "Posts"]
 FILLINGS = ["Slats and stops", "Grid plate (new, not tested yet)"]
-CHOICES = {"StopType": list(stops.TYPES), "Filling": FILLINGS, "PartKind": list(shapes.LOOSE)}
+CHOICES = {"Filling": FILLINGS, "PartKind": list(shapes.LOOSE)}
 
 
 def is_grid(level):
@@ -290,7 +290,7 @@ def put(obj, name, value):
 
 
 # ------------------------------------------------------------------ document objects
-SHAPE_VERSION = 4          # raise this when a part gets another shape
+SHAPE_VERSION = 5          # raise this when a part gets another shape
 
 
 class _Proxy:
@@ -322,7 +322,9 @@ class _Proxy:
     def add_fits(self, obj):
         for prop, _, label, val, lo, hi, step, _ in shapes.FITS:
             self.add(obj, "FloatConstraint", prop, "Rack clicks", label, (val, lo, hi, step))
-        self.add_choice(obj, "StopType", "Rack clicks", "How firmly the stops click on the slats", stops.DEFAULT)
+        if "StopType" in obj.PropertiesList:    # until version 3.6 the stops clicked, in four kinds that had more play
+            obj.removeProperty("StopType")
+            obj.StopPlay = (stops.FITS[0][3], *stops.FITS[0][4:7])
 
     def props(self, obj):
         pass
@@ -510,7 +512,7 @@ class LoosePart(_Proxy):
         rack = rack_of(obj)
         # only show the properties that this part listens to
         shown = {"CellsWide": "beam" in by, "CellsDeep": "depth" in by, "HeightU": "height" in by, "StopSide": "side" in by,
-                 "StopType": "side" in by and rack is None, "PrintWithRack": rack is not None}
+                 "PrintWithRack": rack is not None}
         shown.update({f[0]: f[0] in fits and rack is None for f in shapes.FITS})
         for name, on in shown.items():
             obj.setEditorMode(name, 0 if on else 2)
@@ -795,7 +797,7 @@ def dependents(rack):
     """What goes when a rack is deleted, top level first. Loose parts that aren't printed with it stay, with its clicks."""
     for part in of_rack(rack, "LoosePart"):
         if not part.PrintWithRack:
-            for prop in [f[0] for f in shapes.FITS] + ["StopType"]:
+            for prop in [f[0] for f in shapes.FITS]:
                 setattr(part, prop, getattr(rack, prop))
             part.Rack = None
     return list(reversed(levels_of(rack) + of_rack(rack, "LoosePart") + of_rack(rack, "PrintSet") + of_rack(rack, "TestSet")))

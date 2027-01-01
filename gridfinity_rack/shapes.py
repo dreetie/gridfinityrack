@@ -2,7 +2,7 @@
 """Shapes of the rack's parts, and the rules that place them. All sizes in mm.
 
 A part is named by its key: a tuple of its kind and the numbers it is built from, so equal parts are built once.
-S is a dict of settings: cells_x, cells_y, stop_type and the values in FITS. The stops have their own module, stops.py.
+S is a dict of settings: cells_x, cells_y and the values in FITS. The stops have their own module, stops.py.
 
 A rack of up to 6 cells wide has one side beam front and back. A wider one has two in a row, joined by a middle piece
 on extra posts: two bays of 3 to 6 cells.
@@ -194,10 +194,15 @@ def make_slat(cy, tooth, spring):
     floor = poly_yz([(root - 0.5, 0), (y_in - slope, 0), (y_in, zt), (y_in, zu - 0.8), (root - 0.5, zu - 0.8)], 1.8, 5.3)
     tip = poly_yz([(hy - 8.4, top), (hy - 7.4, top), (y_end, hy - y_end), (y_end, zu), (hy - 8.4, zu)], 2.5, 4.9)
     s = s.fuse(both([floor, tip], "y")).cut(both([poly_yz(room, 2.5, 5.5)], "y")).fuse(both([poly_yz(shape, 5.5, w)], "y"))
-    n = int(math.floor((hy - 23.9) / stops.STEP + EPS))
-    marks = [k * stops.STEP for k in range(4, n + 1)]
-    vees = [poly_yz([(y - 0.7, top + 0.05), (y, top - 0.75), (y + 0.7, top + 0.05)], -3.5, 3.5) for y in marks]
-    return s.cut(both(vees, "y")).removeSplitter()
+    slots = stops.slots(stops.CLOSEST, stop_most(cy))
+    for q in slots:
+        q.translate(V(0, 0, top))
+    return s.cut(both(slots, "y")).removeSplitter()
+
+
+def stop_most(cy):
+    """Furthest place of a stop from the middle of the slat."""
+    return math.floor((cy * CELL / 2 - stops.TRAVEL) / stops.STEP + EPS) * stops.STEP
 
 
 def make_post(u, nose, pin):
@@ -552,7 +557,7 @@ def place_stops(w, d, S):
         s = base + min(_slat_max(cx), math.ceil((w / 2 + c - reach - base) / SLAT_STEP - EPS) * SLAT_STEP)
         return s if base else max(15.0, s)                      # closer than 15 the two slats would touch
 
-    most = math.floor((hy - stops.TRAVEL) / stops.STEP + EPS) * stops.STEP
+    most = stop_most(cy)
     # a corner stop if one fits beside the end pieces, otherwise the side beams hold the object front and back
     for k in stops.CORNERS:
         slat, at = slat_at(k.reach), max(k.least, math.ceil((d / 2 + c - k.inner) / stops.STEP - EPS) * stops.STEP)
