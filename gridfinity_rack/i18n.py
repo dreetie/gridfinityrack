@@ -231,10 +231,6 @@ DUTCH = {
     "Everything back to default": "Alles terug op standaard",
     "Default %g mm": "Standaard %g mm",
     "Adjust clicks": "Klikjes bijstellen",
-    "Light": "Licht",
-    "Medium": "Midden",
-    "Firm": "Stevig",
-    "No spring": "Zonder veer",
     # ---- sizes of the clicks
     "Room around the object, per side": "Speling rond het voorwerp, per kant",
     "Play of the side beam in the end piece": "Speling van de zijbalk in het kopstuk",

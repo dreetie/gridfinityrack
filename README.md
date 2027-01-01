@@ -39,8 +39,9 @@ change the original and the copy and the level change too. The same object can s
 - The grid on top, the grid plate and the support in the middle are calculated but never printed yet.
 - A low curved rest behind each lip of the side beams keeps the lip from folding over. A level for the widest objects has a slat
   in the last slot, where the rest would be in the way, so its side beams come without. This rest was never printed yet.
-- The large corner stop has a little more play and a lighter click than the other stops, after a test print in PLA.
-  Too tight or too loose? Change "Sideways play of the stop".
+- The stops have teeth that stand in slots of the slat. Lift a stop about 1.5 mm to slide it. The weight of your object keeps it
+  in its slot; an empty level has loose stops. Too tight or too loose? Change "Sideways play of the stop".
+- Slats and stops of version 3.6 and older have shallow notches and ridges. They don't work together with the new ones.
 - The handles are on the short sides. With two racks against each other there you can't reach them: slide one away first.
 - The slats and the grid plate only go in while the side beams are loose: hook them between the two beams first.
 - What a rack can carry is calculated, not measured, and depends on your print. Try it with your own load first, keep the rack on

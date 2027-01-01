@@ -137,11 +137,8 @@ def save_button(action):
 class Clicks:
     """The fields that make the clicks tighter or looser. only: names of the properties to show, None for all."""
 
-    def __init__(self, obj, rows, changed, only=None, stop_type=True):
-        self.type = choice(stops.TYPES, obj.StopType)
-        self.type_label, self.fields, self.labels = QtWidgets.QLabel(T("Stops")), {}, {}
-        rows.addRow(self.type_label, self.type)
-        self.type.currentIndexChanged.connect(changed)
+    def __init__(self, obj, rows, changed, only=None):
+        self.fields, self.labels = {}, {}
         for prop, _, label, val, lo, hi, step, hint in shapes.FITS:
             w = mm_field(getattr(obj, prop), lo, hi, step, 2)
             w.setKeyboardTracking(False)
@@ -152,20 +149,17 @@ class Clicks:
         self.back = QtWidgets.QPushButton(T("Everything back to default"))
         self.back.clicked.connect(self.reset)
         rows.addRow(self.back)
-        self.show_only(only, stop_type)
+        self.show_only(only)
 
-    def show_only(self, only, stop_type=True):
+    def show_only(self, only):
         for prop, w in self.fields.items():
             for x in (w, self.labels[prop]):
                 x.setVisible(only is None or prop in only)
-        for x in (self.type, self.type_label):
-            x.setVisible(stop_type)
 
     def values(self):
-        return dict({p: round(w.value(), 3) for p, w in self.fields.items()}, StopType=self.type.currentData())
+        return {p: round(w.value(), 3) for p, w in self.fields.items()}
 
     def reset(self):
-        self.type.setCurrentIndex(self.type.findData(stops.DEFAULT))
         for prop, _, _, val, *_ in shapes.FITS:
             self.fields[prop].setValue(val)
 
@@ -836,7 +830,7 @@ class LooseForm(Form):
         for prop, size in (("CellsWide", o.CellsWide * shapes.CELL), ("CellsDeep", o.CellsDeep * shapes.CELL),
                            ("HeightU", o.HeightU * shapes.UNIT)):
             self.fields[prop][3].setText("= %d mm" % size)
-        self.clicks.show_only(fits, "side" in by)
+        self.clicks.show_only(fits)
         need = O.per_level(o)
         lines = [T("One rack needs %d of them." if o.PartKind in ("Foot", "Top grid") else "One level needs %d of them.", need)]
         if "side" in by:
@@ -850,7 +844,7 @@ class LooseForm(Form):
             lines.append(T("Choose the height of the level that the posts stand in."))
         if o.PartKind == "Large corner stop":
             lines.append(T("For objects that nearly fill the rack, up to 108 mm deep in a rack of 3 cells deep."))
-        if o.PartKind in ("Grid plate", "Middle piece", "Top grid", "Large corner stop"):
+        if o.PartKind in ("Grid plate", "Middle piece", "Top grid"):
             lines.append(T("This part is new and not tested as a print yet."))
         self.info.setText("\n".join(lines))
 
