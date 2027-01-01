@@ -620,8 +620,9 @@ def level_parts(fit, S, u, have):
     mid, x = middles(S["cells_x"]), fit["x"]
     wide = len(mid) > 1
     out = []
-    # a slat in the last slot needs the room of the rests behind the beams' lips
-    rest = "Slats" not in have or x + fit["slat"] - mid[0] < _slat_max(S["cells_x"]) - EPS
+    # a slat in the last slot needs the room of the rests behind the beams' lips, and so does a large stop one slot before it
+    room = SLAT_STEP if "Stops" in have and fit["corner"] == "large" else 0
+    rest = "Slats" not in have or x + fit["slat"] - mid[0] < _slat_max(S["cells_x"]) - room - EPS
     if wide and "EndPieces" in have:
         out.append((middle_key(S), 0, (0, 0, 0)))
     for sx in (1, -1):

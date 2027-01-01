@@ -27,8 +27,9 @@ END = 7.4                # outside of the second edge
 TOOTH, TOOTH_W = 1.2, 1.3          # height and thickness of the teeth
 SLOT, SLOT_DEEP = 1.65, 1.45       # width and depth of the slots
 TEETH = (6.75, -5.25)    # middles of the teeth, from the middle of the stop; a multiple of STEP apart
-SLOT_X = 1.6             # the slots end here, just before the slat's springy strip
+SLOT_X = -4.0            # the slots end here: they only cut the slat's outer edge, because longer ones weaken it too much
 LIFT = TOOTH + 0.25      # room under the slat's flange, so that the teeth can come out
+HOOK_Y = 7.95            # the hooks end on the slope y = HOOK_Y + z: clear of the side beam's foot, also in the last place
 # same layout as shapes.FITS
 FITS = [("StopPlay", "stop_play", "Sideways play of the stop", 0.1, 0.05, 0.35, 0.05, "Larger = looser")]
 
@@ -73,12 +74,12 @@ def _standard_corner(play):
 
 
 def _teeth(xi):
-    return [box(-xi - 0.1, y - TOOTH_W / 2, -TOOTH, SLOT_X - 0.3, y + TOOTH_W / 2, 0.2) for y in TEETH]
+    return [box(-xi, y - TOOTH_W / 2, -TOOTH, SLOT_X - 0.3, y + TOOTH_W / 2, 0.2) for y in TEETH]
 
 
-def _lip_starts(xi, y):
-    """What to cut off the hooks' lips, so that they start at 45 degrees as printed, from y down."""
-    low = -FLANGE - LIFT - 2
+def _lip_starts(xi):
+    """What to cut off the hooks' lips, so that they start at 45 degrees as printed."""
+    low, y = -FLANGE - LIFT - 2, HOOK_Y - FLANGE - LIFT - 2.4
     return [poly_xy([(-xi, y + 1.6), (-xi, 9), (1.1 - xi, 9), (1.1 - xi, y + 0.5)], low, -FLANGE - 0.1),
             poly_xy([(xi, y + 1.6), (xi, 9), (xi - 1.1, 9), (xi - 1.1, y + 0.5)], low, -FLANGE - 0.1)]
 
@@ -88,12 +89,13 @@ def _standard(corner, play):
     xi, a = SLAT_W / 2 + play, -8.0
     xo, lip = xi + 1.6, -FLANGE - LIFT
     low = lip - 1.0
-    # the hooks' low corner slopes, to pass the foot of the side beam
-    hooks = both([poly_yz([(a, 0.1), (END, 0.1), (END, low + 1.4), (END - 1.4, low), (a, low)], xi, xo), box(xi - 1, a, low, xi + 0.1, END - 1.4, lip)], "x")
+    # the hooks end on a slope, to pass the foot of the side beam
+    hooks = both([poly_yz([(a, 0.1), (END, 0.1), (END, END - HOOK_Y), (HOOK_Y + low, low), (a, low)], xi, xo),
+                  poly_yz([(a, lip), (HOOK_Y + lip, lip), (HOOK_Y + low, low), (a, low)], xi - 1, xi + 0.1)], "x")
     # second edge of a corner stop; the side stop just gets a 0.3 mm thicker foot to print on
     end = box(-xo if corner else REACH, CORNER_IN, 0, OUT if corner else OUT + 0.3, END, PAD + EDGE_H)
     s = fuse([box(-xo, a, 0, OUT, END, PAD), box(REACH, a, 0, OUT, END, PAD + EDGE_H), end] + hooks + _teeth(xi))
-    return s.cut(Part.makeCompound(_lip_starts(xi, 4.2)))
+    return s.cut(Part.makeCompound(_lip_starts(xi)))
 
 
 def _large_corner(play):
@@ -116,12 +118,12 @@ def _large_corner(play):
         poly_xy([(-xo + 0.2, 3.4), (-xo + 1.2, 3.4), (-xo + 1.2, 10), (x0, 10), (x0 - 0.01, 9)], 0, PAD),
         poly_yz([(LARGE_IN - 0.55, PAD - 0.1), (LARGE_IN + 0.2, PAD - 0.1), (LARGE_IN + 0.2, PAD + 0.65)], x0, x1),
         # hooks in the slat's side grooves; their ends slope, to print without support above the second edge
-        poly_yz([(8.9, 0.1), (9.4 + low, low), (-8, low), (-8, 0.1)], -xo, -xi),
-        poly_yz([(9.4, 0.1), (9.5 + low, low), (tail, low), (tail, 0.1)], xi, 10),
-        poly_yz([(9.5 + lip, lip), (9.5 + low, low), (-8, low), (-8, lip)], -xi - 0.1, 1 - xi),
-        poly_yz([(9.5 + lip, lip), (9.5 + low, low), (-10, low), (-10, lip)], xi - 1, xi + 0.1)] + _teeth(xi))
+        poly_yz([(HOOK_Y + 0.1, 0.1), (HOOK_Y + low, low), (-8, low), (-8, 0.1)], -xo, -xi),
+        poly_yz([(HOOK_Y + 0.1, 0.1), (HOOK_Y + low, low), (tail, low), (tail, 0.1)], xi, 10),
+        poly_yz([(HOOK_Y + lip, lip), (HOOK_Y + low, low), (-8, low), (-8, lip)], -xi - 0.1, 1 - xi),
+        poly_yz([(HOOK_Y + lip, lip), (HOOK_Y + low, low), (-10, low), (-10, lip)], xi - 1, xi + 0.1)] + _teeth(xi))
     # what hangs over while printing on the second edge starts at 45 degrees, so it needs no support
-    return body.cut(Part.makeCompound(_lip_starts(xi, 7.1 + lip) + [
+    return body.cut(Part.makeCompound(_lip_starts(xi) + [
         poly_yz([(10.5, 1), (14, 1), (14, -6), (3.5, -6)], -25, 25),
         poly_yz([(-11.7, 0.9), (-11.7, -0.1), (-12.7, -0.1)], 13.9, 22)]))
 
