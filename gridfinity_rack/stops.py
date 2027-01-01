@@ -31,7 +31,7 @@ SLOT_X = -4.0            # the slots end here: they only cut the slat's outer ed
 LIFT = TOOTH + 0.25      # room under the slat's flange, so that the teeth can come out
 HOOK_Y = 7.95            # the hooks end on the slope y = HOOK_Y + z: clear of the side beam's foot, also in the last place
 # same layout as shapes.FITS
-FITS = [("StopPlay", "stop_play", "Sideways play of the stop", 0.1, 0.05, 0.35, 0.05, "Larger = looser")]
+FITS = [("StopPlay", "stop_play", "Sideways play of the stop", 0.15, 0.05, 0.35, 0.05, "Larger = looser")]
 
 # label:  what the user reads
 # reach:  inside of the first edge, from the middle of the slat

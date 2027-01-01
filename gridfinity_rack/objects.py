@@ -290,7 +290,7 @@ def put(obj, name, value):
 
 
 # ------------------------------------------------------------------ document objects
-SHAPE_VERSION = 6          # raise this when a part gets another shape
+SHAPE_VERSION = 7          # raise this when a part gets another shape
 
 
 class _Proxy:
@@ -325,6 +325,8 @@ class _Proxy:
         if "StopType" in obj.PropertiesList:    # until version 3.6 the stops clicked, in four kinds that had more play
             obj.removeProperty("StopType")
             obj.StopPlay = (stops.FITS[0][3], *stops.FITS[0][4:7])
+        elif "StopPlay" in obj.PropertiesList and 0 < getattr(obj, "ShapeVersion", 0) < 7 and abs(obj.StopPlay - 0.1) < 1e-6:
+            obj.StopPlay = stops.FITS[0][3]     # 0.1 mm, the value of 3.7.0 and 3.7.1, was too tight in print
 
     def props(self, obj):
         pass
