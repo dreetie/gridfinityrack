@@ -346,7 +346,10 @@ def make_top_grid(cx, cy, hole):
     s = s.fuse(both(both(quarter, "x"), "y"))
     # room for the posts to find their way, and their holes with a wide mouth
     holes = [box(px - 4.8, py, low, px + 4.8, hy - 1.13, 0), rprism(hole, hole, 0, 0, 2, px, py),
-             loft(rwire(hole + 2.4, hole + 2.4, 0, 0, px, py), rwire(hole, hole, 0, 1.2, px, py))]
+             loft(rwire(hole + 2.4, hole + 2.4, 0, 0, px, py), rwire(hole, hole, 0, 1.2, px, py)),
+             # the first layer of the pad only bridges straight from wall to wall, and the next one closes the hole crosswise on
+             # top of it. In a single layer the edge around the hole would print in the air
+             box(px - 5.5, py - hole / 2 - 1.2, 0, ex - wall, py + hole / 2 + 1.2, 0.2)]
     s = s.cut(both(both(holes, "x"), "y"))
     # the slopes that a bin sinks into
     return s.cut([loft(rwire(37.7, 37.7, 1.85, g1, x, y), rwire(40.2, 40.2, 3.1, top, x, y)) for x, y in cells]).removeSplitter()
